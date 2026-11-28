@@ -2,10 +2,21 @@
 require("dotenv").config();
 
 const {
-  Client, GatewayIntentBits, Partials, REST, Routes,
-  SlashCommandBuilder, EmbedBuilder, ActionRowBuilder,
-  StringSelectMenuBuilder, ButtonBuilder, ButtonStyle,
-  ChannelType, PermissionFlagsBits, ModalBuilder, TextInputBuilder,
+  Client,
+  GatewayIntentBits,
+  Partials,
+  REST,
+  Routes,
+  SlashCommandBuilder,
+  EmbedBuilder,
+  ActionRowBuilder,
+  StringSelectMenuBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ChannelType,
+  PermissionFlagsBits,
+  ModalBuilder,
+  TextInputBuilder,
   TextInputStyle
 } = require("discord.js");
 
@@ -110,7 +121,7 @@ function ticketButtons(claimed) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId("ticket_claim")
-      .setLabel("Assumir Ticket")
+      .setLabel("🔨 Assumir Ticket")
       .setEmoji("<:riverticket:1576040033088180414>")
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(Boolean(claimed)),
@@ -282,10 +293,8 @@ async function closeTicket(interaction, ticket) {
 
   await interaction.deferReply({ ephemeral: true });
 
-  let filename;
-
   try {
-    filename = await sendTranscript(
+    const filename = await sendTranscript(
       interaction.channel,
       ticket,
       interaction.user.id
@@ -314,17 +323,39 @@ async function closeTicket(interaction, ticket) {
       : null;
 
     const embed = new EmbedBuilder()
-      .setColor(0x65758b)
+      .setColor(0x111111)
       .setTitle("🎟️ Ticket encerrado")
-      .setDescription(
-        `**Canal:** \`${interaction.channel.name}\` (\`${interaction.channel.id}\`)\n` +
-        `**Aberto por:** ${opener ? opener.toString() : ticket.opener_id} (\`${opener?.tag || "indisponível"}\`)\n` +
-        `**Assumido por:** ${assigned ? assigned.toString() : "Não assumido"}\n` +
-        `**Fechado por:** ${interaction.user} (\`${interaction.user.tag}\`)\n` +
-        `**Categoria:** ${ticket.category}\n\n` +
-        `Registro completo da conversa no botão abaixo.\n\n` +
-        `Honey Buxx · ${new Date().toLocaleString("pt-BR")}`
-      );
+      .addFields(
+        {
+          name: "➡️ Nome:",
+          value: `\`${interaction.channel.name}\``,
+          inline: false
+        },
+        {
+          name: "➡️ Aberto por:",
+          value: opener ? `${opener}` : `\`${ticket.opener_id}\``,
+          inline: false
+        },
+        {
+          name: "➡️ Assumido por:",
+          value: assigned ? `🔨 ${assigned}` : "Não foi assumido",
+          inline: false
+        },
+        {
+          name: "➡️ Fechado por:",
+          value: `${interaction.user}`,
+          inline: false
+        },
+        {
+          name: "➡️ Categoria:",
+          value: `\`${ticket.category}\``,
+          inline: false
+        }
+      )
+      .setFooter({
+        text: "HoneyBuxx • Sistema de Tickets"
+      })
+      .setTimestamp();
 
     const row = new ActionRowBuilder();
 
@@ -492,7 +523,6 @@ client.on("interactionCreate", async interaction => {
 
       const category = interaction.values[0];
 
-      // Busca os cargos de staff no servidor antes de criar as permissões.
       const staffRoleObjects = await Promise.all(
         STAFF_ROLES.map(id =>
           interaction.guild.roles.fetch(id).catch(() => null)
@@ -505,6 +535,7 @@ client.on("interactionCreate", async interaction => {
 
       if (missingRoles.length) {
         console.error("Cargos não encontrados neste servidor:", missingRoles);
+
         return interaction.editReply({
           content: `Não encontrei estes cargos neste servidor: ${missingRoles.join(", ")}. Confira os IDs no Railway.`
         });
@@ -515,7 +546,6 @@ client.on("interactionCreate", async interaction => {
         type: ChannelType.GuildText,
         permissionOverwrites: [
           {
-            // ID do cargo @everyone do servidor.
             id: interaction.guild.id,
             deny: [PermissionFlagsBits.ViewChannel]
           },
@@ -549,12 +579,15 @@ client.on("interactionCreate", async interaction => {
       );
 
       const intro =
-        "||<@1510363926712549398>||\n" +
+        "<@&1510363926712549398>\n" +
         "**Nossa equipe foi notificada e em breve alguém irá assumir seu atendimento.**\n" +
         "Para que possamos ajudá-lo da melhor forma, por favor, **Diga o motivo ao qual você abriu o ticket**";
 
       await channel.send({
         content: intro,
+        allowedMentions: {
+          roles: ["1510363926712549398"]
+        },
         components: [
           ticketButtons(false),
           staffMenu(),
@@ -611,12 +644,32 @@ client.on("interactionCreate", async interaction => {
           ]
         });
 
+        const claimedEmbed = new EmbedBuilder()
+          .setColor(0x111111)
+          .setTitle("✔ Ticket assumido")
+          .addFields(
+            {
+              name: "➡️ Atendente:",
+              value: `🔨 ${interaction.user}`,
+              inline: false
+            },
+            {
+              name: "➡️ Ticket:",
+              value: `\`${ticket.category}\``,
+              inline: false
+            }
+          )
+          .setDescription(
+            "━━━━━━━━━━━━━━━━━━━━\n" +
+            `🔨 ${interaction.user} agora está responsável pelo atendimento.`
+          )
+          .setFooter({
+            text: "HoneyBuxx • Sistema de Tickets"
+          })
+          .setTimestamp();
+
         return interaction.channel.send({
-          content:
-            `### <:emoji_71:1576024135325327360> Ticket assumido\n` +
-            `<:emoji_70:1576021619619663982> **Atendente:** ${interaction.user}\n` +
-            `<:riverticket:1576040033088180414> **Ticket:** \`${ticket.category}\`\n` +
-            "Agora o atendimento está em andamento."
+          embeds: [claimedEmbed]
         });
       }
 
