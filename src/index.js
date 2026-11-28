@@ -98,7 +98,7 @@ const EMOJIS = {
   ticket: "<:riverticket:1576040033088180414>"
 };
 
-const panelText = `# 𓏵‎﹒ᡴ<:ticket:1510338649735303309> ꪫ﹒  Ticket Suporte  ﹒≧◡≦﹕
+const panelText = `# 𓏵‎﹒<:emoji_71:1576024135325327360> ꪫ﹒  Ticket Suporte  ﹒≧◡≦﹕
 **﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒
 
 ﹒ৎ<a:piupiu:1571513786962288741> ﹒  abra este ticket somente para os seguintes casos abaixo ﹒╰╮﹒ <a:honey:1571513900891906109>
