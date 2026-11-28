@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const {
@@ -491,12 +492,31 @@ client.on("interactionCreate", async interaction => {
 
       const category = interaction.values[0];
 
+      // Busca os cargos de staff no servidor antes de criar as permissões.
+      const staffRoleObjects = await Promise.all(
+        STAFF_ROLES.map(id =>
+          interaction.guild.roles.fetch(id).catch(() => null)
+        )
+      );
+
+      const missingRoles = STAFF_ROLES.filter(
+        (_, index) => !staffRoleObjects[index]
+      );
+
+      if (missingRoles.length) {
+        console.error("Cargos não encontrados neste servidor:", missingRoles);
+        return interaction.editReply({
+          content: `Não encontrei estes cargos neste servidor: ${missingRoles.join(", ")}. Confira os IDs no Railway.`
+        });
+      }
+
       const channel = await interaction.guild.channels.create({
         name: `${safeName(category)}・${safeName(interaction.user.username)}・${interaction.user.id.slice(-5)}`,
         type: ChannelType.GuildText,
         permissionOverwrites: [
           {
-            id: interaction.guild.roles.everyone.id,
+            // ID do cargo @everyone do servidor.
+            id: interaction.guild.id,
             deny: [PermissionFlagsBits.ViewChannel]
           },
           {
@@ -508,8 +528,8 @@ client.on("interactionCreate", async interaction => {
               PermissionFlagsBits.AttachFiles
             ]
           },
-          ...STAFF_ROLES.map(id => ({
-            id,
+          ...staffRoleObjects.map(role => ({
+            id: role.id,
             allow: [
               PermissionFlagsBits.ViewChannel,
               PermissionFlagsBits.SendMessages,
