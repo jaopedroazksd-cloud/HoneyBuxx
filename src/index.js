@@ -656,25 +656,16 @@ client.on("interactionCreate", async interaction => {
 
         const claimedEmbed = new EmbedBuilder()
           .setColor(0x111111)
-          .setTitle("✔ Ticket assumido")
-          .addFields(
-            {
-              name: `${EMOJIS.arrow} Atendente:`,
-              value: `${EMOJIS.staff} ${interaction.user}`,
-              inline: false
-            },
-            {
-              name: `${EMOJIS.clipboard} Ticket:`,
-              value: `\`${ticket.category}\``,
-              inline: false
-            }
-          )
           .setDescription(
-            "━━━━━━━━━━━━━━━━━━━━\n" +
-            `${EMOJIS.staff} ${interaction.user} agora está responsável pelo atendimento.`
+            "### Ticket Assumido\n" +
+            "────────────────────────\n\n" +
+            `${EMOJIS.clipboard} **Atendimento:**\n` +
+            `${EMOJIS.ticket} **Ticket:** ${ticket.category}\n\n` +
+            `${interaction.user} agora está responsável pelo ticket e o atendimento está em andamento.`
           )
           .setFooter({
-            text: "HoneyBuxx • Sistema de Tickets"
+            text: "HoneyBuxx • Sistema de Tickets",
+            iconURL: interaction.guild.iconURL({ size: 128 }) || undefined
           })
           .setTimestamp();
 
