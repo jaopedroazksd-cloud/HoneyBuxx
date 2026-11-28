@@ -90,7 +90,6 @@ const client = new Client({
   partials: [Partials.Channel, Partials.Message]
 });
 
-// Emojis personalizados do HoneyBuxx
 const EMOJIS = {
   arrow: "<:pe_pink_arrow_right66:1576036004173848768>",
   clipboard: "<:prancheta:1576033156572913665>",
@@ -324,7 +323,6 @@ async function closeTicket(interaction, ticket) {
       ? await client.users.fetch(ticket.claimed_by).catch(() => null)
       : null;
 
-    // Normaliza o domínio: adiciona https:// se estiver faltando.
     let base = (process.env.TRANSCRIPT_BASE_URL || "").trim();
 
     if (base && !/^https?:\/\//i.test(base)) {
@@ -377,6 +375,8 @@ async function closeTicket(interaction, ticket) {
     const row = new ActionRowBuilder();
 
     if (transcriptUrl) {
+      new URL(transcriptUrl);
+
       row.addComponents(
         new ButtonBuilder()
           .setLabel("Ver Transcript")
@@ -595,16 +595,16 @@ client.on("interactionCreate", async interaction => {
         new Date().toISOString()
       );
 
-      // Administrador e Suporte aparecem juntos dentro dos spoilers.
+      // Administrador + cargo correto ao lado, dentro dos spoilers.
       const intro =
-        "||<@&1510363926712549398> <@&1576252065812848841>||\n" +
+        "||<@&1510363926712549398> <@&1497717540095267010>||\n" +
         "**Nossa equipe foi notificada e em breve alguém irá assumir seu atendimento.**\n" +
         "Para que possamos ajudá-lo da melhor forma, por favor, **Diga o motivo ao qual você abriu o ticket**";
 
       await channel.send({
         content: intro,
         allowedMentions: {
-          roles: ["1510363926712549398", "1576252065812848841"]
+          roles: ["1510363926712549398", "1497717540095267010"]
         },
         components: [
           ticketButtons(false),
