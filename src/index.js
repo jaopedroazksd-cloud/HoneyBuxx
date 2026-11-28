@@ -654,14 +654,18 @@ client.on("interactionCreate", async interaction => {
           ]
         });
 
+        const opener = await client.users
+          .fetch(ticket.opener_id)
+          .catch(() => null);
+
         const claimedEmbed = new EmbedBuilder()
           .setColor(0x111111)
           .setDescription(
             "### Ticket Assumido\n" +
-            "────────────────────────\n\n" +
-            `${EMOJIS.clipboard} **Atendimento:**\n` +
-            `${EMOJIS.ticket} **Ticket:** ${ticket.category}\n\n` +
-            `${interaction.user} agora está responsável pelo ticket e o atendimento está em andamento.`
+            "────────────────────────────────────────────────────────\n\n" +
+            `${EMOJIS.clipboard} **Atendente:** ${interaction.user}\n` +
+            `${EMOJIS.ticket} **Ticket:** \`${ticket.category}\`\n\n` +
+            `${opener || `<@${ticket.opener_id}>`} agora o ticket está em andamento.`
           )
           .setFooter({
             text: "HoneyBuxx • Sistema de Tickets",
