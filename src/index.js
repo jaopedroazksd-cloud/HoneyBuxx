@@ -90,6 +90,14 @@ const client = new Client({
   partials: [Partials.Channel, Partials.Message]
 });
 
+// Emojis personalizados do HoneyBuxx
+const EMOJIS = {
+  arrow: "<:pe_pink_arrow_right66:1576036004173848768>",
+  clipboard: "<:prancheta:1576033156572913665>",
+  staff: "<:exostaffblack:1576032121955295235>",
+  ticket: "<:riverticket:1576040033088180414>"
+};
+
 const panelText = `# 𓏵‎﹒ᡴ<:ticket:1510338649735303309> ꪫ﹒  Ticket Suporte  ﹒≧◡≦﹕
 **﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒ ﹒
 
@@ -121,8 +129,8 @@ function ticketButtons(claimed) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId("ticket_claim")
-      .setLabel("🔨 Assumir Ticket")
-      .setEmoji("<:riverticket:1576040033088180414>")
+      .setLabel("Assumir Ticket")
+      .setEmoji(EMOJIS.ticket)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(Boolean(claimed)),
 
@@ -324,30 +332,32 @@ async function closeTicket(interaction, ticket) {
 
     const embed = new EmbedBuilder()
       .setColor(0x111111)
-      .setTitle("🎟️ Ticket encerrado")
+      .setTitle(`${EMOJIS.ticket} Ticket encerrado`)
       .addFields(
         {
-          name: "➡️ Nome:",
+          name: `${EMOJIS.arrow} Nome:`,
           value: `\`${interaction.channel.name}\``,
           inline: false
         },
         {
-          name: "➡️ Aberto por:",
+          name: `${EMOJIS.arrow} Aberto por:`,
           value: opener ? `${opener}` : `\`${ticket.opener_id}\``,
           inline: false
         },
         {
-          name: "➡️ Assumido por:",
-          value: assigned ? `🔨 ${assigned}` : "Não foi assumido",
+          name: `${EMOJIS.arrow} Assumido por:`,
+          value: assigned
+            ? `${EMOJIS.staff} ${assigned}`
+            : "Não foi assumido",
           inline: false
         },
         {
-          name: "➡️ Fechado por:",
+          name: `${EMOJIS.arrow} Fechado por:`,
           value: `${interaction.user}`,
           inline: false
         },
         {
-          name: "➡️ Categoria:",
+          name: `${EMOJIS.clipboard} Categoria:`,
           value: `\`${ticket.category}\``,
           inline: false
         }
@@ -649,19 +659,19 @@ client.on("interactionCreate", async interaction => {
           .setTitle("✔ Ticket assumido")
           .addFields(
             {
-              name: "➡️ Atendente:",
-              value: `🔨 ${interaction.user}`,
+              name: `${EMOJIS.arrow} Atendente:`,
+              value: `${EMOJIS.staff} ${interaction.user}`,
               inline: false
             },
             {
-              name: "➡️ Ticket:",
+              name: `${EMOJIS.clipboard} Ticket:`,
               value: `\`${ticket.category}\``,
               inline: false
             }
           )
           .setDescription(
             "━━━━━━━━━━━━━━━━━━━━\n" +
-            `🔨 ${interaction.user} agora está responsável pelo atendimento.`
+            `${EMOJIS.staff} ${interaction.user} agora está responsável pelo atendimento.`
           )
           .setFooter({
             text: "HoneyBuxx • Sistema de Tickets"
