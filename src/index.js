@@ -324,10 +324,17 @@ async function closeTicket(interaction, ticket) {
       ? await client.users.fetch(ticket.claimed_by).catch(() => null)
       : null;
 
-    const base = process.env.TRANSCRIPT_BASE_URL || "";
+    // Normaliza o domínio: adiciona https:// se estiver faltando.
+    let base = (process.env.TRANSCRIPT_BASE_URL || "").trim();
+
+    if (base && !/^https?:\/\//i.test(base)) {
+      base = `https://${base}`;
+    }
+
+    base = base.replace(/\/+$/, "");
 
     const transcriptUrl = base
-      ? `${base.replace(/\/$/, "")}/transcripts/${filename}`
+      ? `${base}/transcripts/${encodeURIComponent(filename)}`
       : null;
 
     const embed = new EmbedBuilder()
@@ -588,15 +595,16 @@ client.on("interactionCreate", async interaction => {
         new Date().toISOString()
       );
 
+      // Administrador e Suporte aparecem juntos dentro dos spoilers.
       const intro =
-        "<@&1510363926712549398>\n" +
+        "||<@&1510363926712549398> <@&1576252065812848841>||\n" +
         "**Nossa equipe foi notificada e em breve alguém irá assumir seu atendimento.**\n" +
         "Para que possamos ajudá-lo da melhor forma, por favor, **Diga o motivo ao qual você abriu o ticket**";
 
       await channel.send({
         content: intro,
         allowedMentions: {
-          roles: ["1510363926712549398"]
+          roles: ["1510363926712549398", "1576252065812848841"]
         },
         components: [
           ticketButtons(false),
@@ -662,7 +670,7 @@ client.on("interactionCreate", async interaction => {
           .setColor(0x111111)
           .setDescription(
             "### Ticket Assumido\n" +
-            "────────────────────────────────────────────────────────\n\n" +
+            "────────────────────────\n\n" +
             `${EMOJIS.clipboard} **Atendente:** ${interaction.user}\n` +
             `${EMOJIS.ticket} **Ticket:** \`${ticket.category}\`\n\n` +
             `${opener || `<@${ticket.opener_id}>`} agora o ticket está em andamento.`
